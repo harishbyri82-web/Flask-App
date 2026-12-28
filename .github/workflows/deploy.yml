@@ -47,3 +47,18 @@ jobs:
           format: table
           exit-code: '0'
           severity: HIGH,CRITICAL
+
+  deploy:
+    name: Deploy on EC2
+    runs-on: self-hosted
+    needs: scan
+    steps:
+      - name: Deploy latest container
+        run: |
+          docker stop flask-app || true
+          docker rm flask-app || true
+          sleep 6
+          docker pull ${{ secrets.DOCKERHUB_USERNAME }}/flask-app:latest
+          docker run -d --name flask-app -p 5000:5000 ${{ secrets.DOCKERHUB_USERNAME }}/flask-app:latest
+          sleep 6
+          docker system prune -f         
